@@ -1,0 +1,25 @@
+SUPABASE SETUP
+==============
+
+A. Create a project at https://supabase.com/dashboard on the Free plan.
+B. Open SQL Editor -> New query -> paste all of supabase/schema.sql -> Run.
+C. In Authentication -> Users, create your manager login. Do not share its password or OTP.
+D. Copy the manager user's UUID from Authentication -> Users.
+E. In SQL Editor run this command after replacing UUID:
+
+  update public.profiles
+  set role = 'manager'
+  where id = 'REPLACE-WITH-MANAGER-AUTH-USER-UUID';
+
+This role change must be done only by the project owner in the Supabase SQL Editor. Never expose the database owner credentials.
+
+F. Customers should sign up through Supabase Auth. Their profile row is created automatically by the schema trigger.
+G. Frontend integration is the next development step after the Supabase project exists. It must use only the project URL and publishable key in browser code. Secret/service_role keys must remain server-side only.
+
+SECURITY NOTES
+- RLS is enabled on every public table in this kit.
+- Customers can read only their own profile, account, ledger entries, and requests.
+- Manager-only operations are implemented as database functions that verify the authenticated profile role.
+- Ledger entries are append-only for normal users; do not directly edit balances in the browser.
+- Account closure marks the account closed; it does not erase ledger/audit history.
+- This SQL is a starting security foundation and still requires independent review/testing before any real customer data or money is used.
